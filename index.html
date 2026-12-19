@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الدخل والمصاريف</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --card-bg: #1c1c1e;
+            --input-bg: #121214;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --green: #34c759;
+            --red: #ff3b30;
+            --border-color: #2c2c2e;
+            --accent: #0a84ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* البطاقات العلوية */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .card-amount {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .income { color: var(--green); }
+        .expense { color: var(--red); }
+
+        /* النموذج */
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        /* أزرار التبديل (دخل / مصروف) */
+        .toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background-color: var(--card-bg);
+            border-radius: 25px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .toggle-btn.active {
+            background-color: #3a3a3c;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 25px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 25px;
+            border: none;
+            background-color: #2c2c2e;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: #3a3a3c;
+        }
+
+        /* قائمة السجلات */
+        .history-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .history-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .history-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .history-amount {
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .delete-btn:hover {
+            color: var(--red);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>إدارة الدخل والمصاريف</h1>
+        <p>سجل أموالك اليومية بكل سهولة</p>
+    </header>
+
+    <!-- البطاقات العلوية -->
+    <div class="summary-cards">
+        <div class="card">
+            <div class="card-title">إجمالي الدخل</div>
+            <div class="card-amount income" id="total-income">0 دج</div>
+        </div>
+        <div class="card">
+            <div class="card-title">إجمالي المصاريف</div>
+            <div class="card-amount expense" id="total-expense">0 دج</div>
+        </div>
+        <div class="card" style="grid-column: span 2;">
+            <div class="card-title">صافي الرصيد المتبقي</div>
+            <div class="card-amount" id="net-balance" style="color: var(--accent);">0 دج</div>
+        </div>
+    </div>
+
+    <!-- نموذج الإضافة -->
+    <div class="form-section">
+        <div class="section-title">إضافة عملية جديدة</div>
+
+        <div class="toggle-group">
+            <button class="toggle-btn active" id="btn-income" onclick="setType('income')">دخل</button>
+            <button class="toggle-btn" id="btn-expense" onclick="setType('expense')">مصروف</button>
+        </div>
+
+        <div class="input-group">
+            <label>البيان / الوصف</label>
+            <input type="text" id="description" placeholder="مثال: راتب، بيع، أكل...">
+        </div>
+
+        <div class="input-group">
+            <label>المبلغ (دج)</label>
+            <input type="number" id="amount" placeholder="مثال 10000">
+        </div>
+
+        <div class="input-group">
+            <label>التاريخ</label>
+            <input type="date" id="date">
+        </div>
+
+        <button class="submit-btn" onclick="addTransaction()">+ إضافة</button>
+    </div>
+
+    <!-- سجل العمليات -->
+    <div class="form-section">
+        <div class="section-title">سجل العمليات</div>
+        <div id="history-list">
+            <!-- سيتم إضافة العناصر هنا عبر الجافاسكربت -->
+        </div>
+    </div>
+
+    <script>
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let currentType = 'income';
+
+        // تعيين تاريخ اليوم بشكل افتراضي
+        document.getElementById('date').valueAsDate = new Date();
+
+        // تبديل النوع بين دخل ومصروف
+        function setType(type) {
+            currentType = type;
+            document.getElementById('btn-income').classList.toggle('active', type === 'income');
+            document.getElementById('btn-expense').classList.toggle('active', type === 'expense');
+        }
+
+        // إضافة عملية
+        function addTransaction() {
+            const desc = document.getElementById('description').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+
+            if (!desc || isNaN(amount) || amount <= 0) {
+                alert('يرجى إدخال الوصف والمبلغ بشكل صحيح');
+                return;
+            }
+
+            transactions.push({
+                id: Date.now(),
+                type: currentType,
+                description: desc,
+                amount: amount,
+                date: date
+            });
+
+            saveAndRender();
+
+            // تفريغ الحقول
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+        }
+
+        // حذف عملية
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveAndRender();
+        }
+
+        // حفظ وتحديث الواجهة
+        function saveAndRender() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            renderSummary();
+            renderHistory();
+        }
+
+        // حساب الإجماليات
+        function renderSummary() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            transactions.forEach(t => {
+                if (t.type === 'income') totalIncome += t.amount;
+                else totalExpense += t.amount;
+            });
+
+            const net = totalIncome - totalExpense;
+
+            document.getElementById('total-income').innerText = `${totalIncome.toLocaleString()} دج`;
+            document.getElementById('total-expense').innerText = `${totalExpense.toLocaleString()} دج`;
+            
+            const netEl = document.getElementById('net-balance');
+            netEl.innerText = `${net.toLocaleString()} دج`;
+            netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+        }
+
+        // عرض السجل
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            if (transactions.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); text-align: center; font-size: 14px;">لا توجد عمليات مسجلة بعد</p>';
+                return;
+            }
+
+            // عرض الأحدث أولاً
+            transactions.slice().reverse().forEach(t => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+
+                const sign = t.type === 'income' ? '+' : '-';
+                const colorClass = t.type === 'income' ? 'income' : 'expense';
+
+                item.innerHTML = `
+                    <div class="history-info">
+                        <h4>${t.description}</h4>
+                        <span>${t.date}</span>
+                    </div>
+                    <div class="history-amount ${colorClass}">
+                        <span>${sign} ${t.amount.toLocaleString()} دج</span>
+                        <button class="delete-btn" onclick="deleteTransaction(${t.id})">✕</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // تشغيل أولي
+        saveAndRender();
+    </script>
+</body>
+</html>
